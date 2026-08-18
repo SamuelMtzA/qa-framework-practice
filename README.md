@@ -1,4 +1,4 @@
-# AlertMedia QA Demo - Comprehensive Automation Framework
+# QA FRAMEWORK PRACTICE - Comprehensive Automation Framework
 
 ## Overview
 
