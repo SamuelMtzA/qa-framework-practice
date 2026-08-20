@@ -22,8 +22,7 @@ export class AdminPage {
 
   async searchByUsername(username: string) {
     await this.usernameFilter.fill(username);
-    await this.searchButton.click();
-    await this.page.waitForLoadState('networkidle');
+    await this.searchButton.click({ noWaitAfter: true });
     await this.tableRows.first().waitFor({ state: 'visible', timeout: 10000 });
   }
 

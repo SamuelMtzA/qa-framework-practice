@@ -3,14 +3,19 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
-  retries: 0,
+  // The UI and accessibility projects exercise a shared public demo instance.
+  // A single retry absorbs brief network/server interruptions in CI while still
+  // reporting a persistent failure.
+  retries: process.env.CI ? 1 : 0,
   workers: 3,
   reporter: [['list'], ['html', { open: 'never' }]],
 
   use: {
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     actionTimeout: 15000,
+    navigationTimeout: 30000,
+    ignoreHTTPSErrors: true,
   },
 
   timeout: 60000,
@@ -18,6 +23,8 @@ export default defineConfig({
   projects: [
     {
       name: 'ui',
+      // Do not send several concurrent login requests to the public demo.
+      fullyParallel: false,
       use: {
         browserName: 'chromium',
         baseURL: 'https://opensource-demo.orangehrmlive.com',
@@ -33,6 +40,8 @@ export default defineConfig({
     },
     {
       name: 'a11y',
+      // These tests log in to the same public demo instance as the UI tests.
+      fullyParallel: false,
       use: {
         browserName: 'chromium',
         baseURL: 'https://opensource-demo.orangehrmlive.com',

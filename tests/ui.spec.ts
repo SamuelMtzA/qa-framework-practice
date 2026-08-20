@@ -18,8 +18,7 @@ test.describe('Login Tests', () => {
 
   test('should login with valid credentials', async ({ page }) => {
     await loginPage.login(credentials.valid.username, credentials.valid.password);
-    await page.waitForTimeout(2000);
-    await expect(page).toHaveURL(/dashboard/);
+    await expect(page).toHaveURL(/dashboard/, { timeout: 30000 });
   });
 
   test('should show error with invalid credentials', async () => {
@@ -33,7 +32,7 @@ test.describe('Login Tests', () => {
   });
 
   test('should navigate to forgot password', async ({ page }) => {
-    await loginPage.forgotPasswordLink.click();
+    await loginPage.forgotPasswordLink.click({ noWaitAfter: true });
     await expect(page).toHaveURL(/requestPasswordResetCode/);
   });
 });

@@ -9,7 +9,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -36,10 +36,16 @@ jobs:
       - name: Run Playwright tests
         run: npx playwright test
 
+      # Playwright does not create source-coverage files by itself. Upload only
+      # when an LCOV report is added (for example, for an application under test).
       - name: Upload coverage reports to Codecov
+        if: ${{ always() && hashFiles('coverage/lcov.info') != '' }}
         uses: codecov/codecov-action@v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage/lcov.info
+          disable_search: true
+          fail_ci_if_error: false
 
       - name: Upload test report
         if: always()

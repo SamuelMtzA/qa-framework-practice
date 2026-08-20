@@ -19,14 +19,12 @@ export class DashboardPage {
 
   async navigateToAdmin() {
     await this.adminMenuItem.waitFor({ state: 'visible', timeout: 10000 });
-    await this.adminMenuItem.click();
-    await this.page.waitForLoadState('networkidle');
+    await this.adminMenuItem.click({ noWaitAfter: true });
   }
 
   async navigateToPIM() {
     await this.pimMenuItem.waitFor({ state: 'visible', timeout: 10000 });
-    await this.pimMenuItem.click();
-    await this.page.waitForLoadState('networkidle');
+    await this.pimMenuItem.click({ noWaitAfter: true });
   }
 
   async logout() {

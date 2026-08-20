@@ -20,15 +20,19 @@ export class LoginPage {
   }
 
   async goto() {
-    await this.page.goto('/web/index.php/auth/login');
-    await this.page.waitForLoadState('domcontentloaded');
+    await this.page.goto('/web/index.php/auth/login', {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000,
+    });
   }
 
   async login(username: string, password: string) {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
-    await this.loginButton.click();
-    await this.page.waitForLoadState('networkidle');
+    // OrangeHRM keeps background requests open, so `networkidle` can wait for
+    // the whole test timeout even after the form was submitted.  Assertions in
+    // the caller wait for the page or validation message that matters.
+    await this.loginButton.click({ noWaitAfter: true });
   }
 
   async isErrorVisible() {

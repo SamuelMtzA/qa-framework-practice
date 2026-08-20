@@ -1,10 +1,19 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+async function login(page: import('@playwright/test').Page) {
+  await page.getByPlaceholder('Username').fill('Admin');
+  await page.getByPlaceholder('Password').fill('admin123');
+  await page.getByRole('button', { name: 'Login' }).click({ noWaitAfter: true });
+  await expect(page).toHaveURL(/dashboard/, { timeout: 30000 });
+}
+
 test.describe('Accessibility Tests - WCAG 2.2 AA Compliance', () => {
   test('login form should be keyboard navigable', async ({ page }) => {
-    await page.goto('/web/index.php/auth/login');
-    await page.waitForLoadState('domcontentloaded');
+    await page.goto('/web/index.php/auth/login', {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000,
+    });
 
     const usernameInput = page.getByPlaceholder('Username');
     const passwordInput = page.getByPlaceholder('Password');
@@ -22,8 +31,10 @@ test.describe('Accessibility Tests - WCAG 2.2 AA Compliance', () => {
   });
 
   test('login page images should have alt text', async ({ page }) => {
-    await page.goto('/web/index.php/auth/login');
-    await page.waitForLoadState('domcontentloaded');
+    await page.goto('/web/index.php/auth/login', {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000,
+    });
 
     const images = await page.locator('img').all();
     console.log(`\nFound ${images.length} images on login page`);
@@ -37,14 +48,12 @@ test.describe('Accessibility Tests - WCAG 2.2 AA Compliance', () => {
   });
 
   test('dashboard should be scanned for accessibility violations after login', async ({ page }) => {
-    await page.goto('/web/index.php/auth/login');
-    await page.waitForLoadState('domcontentloaded');
+    await page.goto('/web/index.php/auth/login', {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000,
+    });
 
-    await page.getByPlaceholder('Username').fill('Admin');
-    await page.getByPlaceholder('Password').fill('admin123');
-    await page.getByRole('button', { name: 'Login' }).click();
-
-    await page.waitForLoadState('networkidle');
+    await login(page);
 
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -77,14 +86,12 @@ test.describe('Accessibility Tests - WCAG 2.2 AA Compliance', () => {
   });
 
   test('dashboard should have proper navigation structure', async ({ page }) => {
-    await page.goto('/web/index.php/auth/login');
-    await page.waitForLoadState('domcontentloaded');
+    await page.goto('/web/index.php/auth/login', {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000,
+    });
 
-    await page.getByPlaceholder('Username').fill('Admin');
-    await page.getByPlaceholder('Password').fill('admin123');
-    await page.getByRole('button', { name: 'Login' }).click();
-
-    await page.waitForLoadState('networkidle');
+    await login(page);
 
     const navigation = page.getByRole('navigation').first();
     await expect(navigation).toBeVisible();
@@ -95,18 +102,15 @@ test.describe('Accessibility Tests - WCAG 2.2 AA Compliance', () => {
   });
 
   test('admin page should load with accessible content', async ({ page }) => {
-    await page.goto('/web/index.php/auth/login');
-    await page.waitForLoadState('domcontentloaded');
+    await page.goto('/web/index.php/auth/login', {
+      waitUntil: 'domcontentloaded',
+      timeout: 30000,
+    });
 
-    await page.getByPlaceholder('Username').fill('Admin');
-    await page.getByPlaceholder('Password').fill('admin123');
-    await page.getByRole('button', { name: 'Login' }).click();
-
-    await page.waitForLoadState('networkidle');
+    await login(page);
 
     const adminLink = page.getByRole('link', { name: 'Admin' });
-    await adminLink.click();
-    await page.waitForLoadState('networkidle');
+    await adminLink.click({ noWaitAfter: true });
 
     const pageContent = page.locator('.oxd-layout-container, .oxd-topbar, main').first();
     await expect(pageContent).toBeVisible();
