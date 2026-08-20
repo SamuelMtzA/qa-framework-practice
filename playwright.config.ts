@@ -1,10 +1,12 @@
 import { defineConfig } from '@playwright/test';
 
+const isCI = !!process.env.CI;
+
 export default defineConfig({
   testDir: './tests',
-  fullyParallel: true,
-  retries: 0,
-  workers: 3,
+  fullyParallel: !isCI,
+  retries: isCI ? 1 : 0,
+  workers: isCI ? 1 : 3,
   reporter: [['list'], ['html', { open: 'never' }]],
 
   use: {
